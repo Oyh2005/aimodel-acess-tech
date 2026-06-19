@@ -10571,3 +10571,6 @@ data: {"id":"69fc99bf646e9","object":"chat.completion.chunk","created":177816211
 [15:59:23][ChatServer][info   ][/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/src/DataManager.cpp:311 ]getAllSessions - 获取所有会话信息成功, 会话总数：9
 [15:59:25][ChatServer][info   ][/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/src/DataManager.cpp:311 ]getAllSessions - 获取所有会话信息成功, 会话总数：9
 [14:30:04][ChatServer][info   ][/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/src/DataManager.cpp:311 ]getAllSessions - 获取所有会话信息成功, 会话总数：9
+[15:48:30][ChatServer][info   ][/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/src/DataManager.cpp:311 ]getAllSessions - 获取所有会话信息成功, 会话总数：9
+[15:49:06][ChatServer][info   ][/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/src/DataManager.cpp:311 ]getAllSessions - 获取所有会话信息成功, 会话总数：9
+[15:59:47][ChatServer][info   ][/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/src/DataManager.cpp:311 ]getAllSessions - 获取所有会话信息成功, 会话总数：9
