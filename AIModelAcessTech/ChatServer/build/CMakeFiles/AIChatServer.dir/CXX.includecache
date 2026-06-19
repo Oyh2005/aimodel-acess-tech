@@ -1,0 +1,40 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/ChatServer/ChatServer.h
+httplib.h
+-
+memory
+-
+ai_chat_sdk/ChatSDK.h
+-
+
+/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/ChatServer/main.cpp
+ChatServer.h
+/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/ChatServer/ChatServer.h
+gflags/gflags.h
+-
+iostream
+-
+fstream
+-
+cstdlib
+-
+string
+-
+stdexcept
+-
+chrono
+-
+thread
+-
+spdlog/common.h
+-
+ai_chat_sdk/util/myLog.h
+-
+
