@@ -1,0 +1,7 @@
+/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/build/CMakeFiles/install/local.dir
+/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/build/CMakeFiles/install.dir
+/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/build/CMakeFiles/list_install_components.dir
+/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/build/CMakeFiles/rebuild_cache.dir
+/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/build/CMakeFiles/edit_cache.dir
+/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/build/CMakeFiles/install/strip.dir
+/root/ai_model_test/ai-model-acess-tech/AIModelAcessTech/sdk/build/CMakeFiles/ai_chat_sdk.dir

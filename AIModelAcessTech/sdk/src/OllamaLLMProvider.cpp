@@ -105,7 +105,7 @@ namespace ai_chat_sdk{
         // 发送POST请求
         auto response = client.Post("/api/chat", headers, requestBodyStr, "application/json");
         if(!response){
-            ERR("OllamaLLMProvider::sendMessage: failed to send request, error: {}", to_string(response.error()));
+            ERR("OllamaLLMProvider::sendMessage: failed to send request, error: {}", std::to_string(response.error()));
             return "";
         }
 
@@ -266,9 +266,10 @@ namespace ai_chat_sdk{
         };
 
         // 给Ollama服务器发送请求
-        auto response = client.send(request);
+        httplib::Response res;
+        bool response = client.send(request, res);
         if(!response){
-            ERR("OllamaLLMProvider::sendMessageStream: failed to send request, error: {}", to_string(response.error()));
+            ERR("OllamaLLMProvider::sendMessageStream: failed to send request, error: request failed");
             return "";
         }
 

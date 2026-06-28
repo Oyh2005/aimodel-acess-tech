@@ -36,4 +36,5 @@ target_link_libraries(AIChatServer
     OpenSSL::SSL 
     OpenSSL::Crypto 
     sqlite3
+    pthread
     gflags)

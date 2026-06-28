@@ -20,6 +20,9 @@ struct ServerConfig{
     std::string deepseekAPIKey;     // deepseek API Key
     std::string geminiAPIKey;       // gemini API Key
     std::string chatGPTAPIKey;      // chatGPT API Key
+    std::string qianWenAPIKey;      // qianWen API Key
+
+
 
     // Ollama
     std::string ollamaModelName;    // Ollama模型名称
@@ -66,3 +69,14 @@ private:
 
 
 } // end ai_chat_server
+
+
+
+
+// curl https://api.openai.com/v1/responses \
+//   -H "Content-Type: application/json" \
+//   -H "Authorization: Bearer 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" \
+//   -d '{
+//     "model": "gpt-5.4",
+//     "input": "Write a short bedtime story about a unicorn."
+//   }'

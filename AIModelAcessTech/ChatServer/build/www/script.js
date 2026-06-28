@@ -1,5 +1,5 @@
 // 配置
-const API_BASE_URL = 'http://192.168.100.238:8080';
+const API_BASE_URL = 'http://182.61.53.128:8080';
 
 // 全局变量
 let currentSessionId = null;
@@ -36,45 +36,29 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // 初始化应用
 function initializeApp() {
-    // 配置 marked 用于 Markdown 渲染
-marked.setOptions({
-    highlight: function(code, lang) {
-        if (lang && hljs.getLanguage(lang)) {
-            try {
-                return hljs.highlight(code, { language: lang }).value;
-            } catch (err) {
-                console.error('Highlight error:', err);
+    // 配置 marked 用于 Markdown 渲染（兼容 marked v5+）
+    marked.use({
+        breaks: true,
+        gfm: true,
+        renderer: {
+            code(code, infostring, escaped) {
+                const lang = infostring || '';
+                let highlightedCode;
+                if (lang && hljs.getLanguage(lang)) {
+                    try {
+                        highlightedCode = hljs.highlight(code, { language: lang }).value;
+                    } catch (err) {
+                        console.error('Highlight error:', err);
+                        highlightedCode = hljs.highlightAuto(code).value;
+                    }
+                } else {
+                    highlightedCode = hljs.highlightAuto(code).value;
+                }
+                const langClass = lang ? `language-${lang}` : '';
+                return `<div class="code-block-wrapper"><pre><code class="${langClass}">${highlightedCode}</code></pre></div>`;
             }
         }
-        return hljs.highlightAuto(code).value;
-    },
-    breaks: true,           // 将换行符转换为 <br>
-    gfm: true,             // 启用 GitHub Flavored Markdown
-    tables: true,          // 启用表格支持
-    pedantic: false,       // 不启用严格模式
-    sanitize: false,       // 不清理HTML
-    smartLists: true,      // 启用智能列表
-    smartypants: true,     // 启用智能标点
-    xhtml: false,          // 不生成XHTML
-    renderer: new marked.Renderer()
-});
-
-// 重写代码块渲染器，添加包装器
-const renderer = new marked.Renderer();
-const originalCodeRenderer = renderer.code;
-renderer.code = function(code, language, isEscaped) {
-    const langClass = language ? `language-${language}` : '';
-    const highlightedCode = originalCodeRenderer.call(this, code, language, isEscaped);
-    
-    // 包装代码块，添加复制按钮容器
-    return `
-        <div class="code-block-wrapper">
-            ${highlightedCode}
-        </div>
-    `;
-};
-
-marked.setOptions({ renderer });
+    });
 
     // 加载会话列表和模型列表
     loadSessions();
@@ -582,6 +566,7 @@ function renderModelGrid() {
 async function selectSession(session) {
     currentSessionId = session.id;
     currentModel = session.model;
+    selectedModel = session.model;
     
     // 更新会话列表高亮
     renderSessionList();

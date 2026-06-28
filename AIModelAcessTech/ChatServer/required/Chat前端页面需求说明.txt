@@ -70,6 +70,7 @@
   "session_id" : "string",        # 会话id
   "message" : "string"           # 消息内容
 }
+
 返回响应：200 OK
 流式响应，格式如下
 data: 正文\n\n

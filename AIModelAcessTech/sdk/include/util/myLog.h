@@ -17,7 +17,6 @@ class Logger{
         static std::mutex _mutex;
 };
 
-
 // fmt
 // #include <format>
 // string s = std::format("Hello, {}", "world")

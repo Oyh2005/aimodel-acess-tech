@@ -10,7 +10,7 @@
 
 namespace ai_chat_server{
 
-ChatServer::ChatServer(const ServerConfig& config){
+ChatServer::ChatServer(const ServerConfig& config) : _config(config){
     _chatSDK = std::make_shared<ai_chat_sdk::ChatSDK>();
 
     auto deepseekConfig = std::make_shared<ai_chat_sdk::APIConfig>();
@@ -25,6 +25,13 @@ ChatServer::ChatServer(const ServerConfig& config){
     chatGPTConfig->_apiKey = config.chatGPTAPIKey;
     chatGPTConfig->_temperature = config.temperature;
     chatGPTConfig->_maxTokens = config.maxTokens;
+
+    // qwen-turbo
+    auto qwenTurboConfig = std::make_shared<ai_chat_sdk::APIConfig>();
+    qwenTurboConfig->_modelName = "qwen-turbo";
+    qwenTurboConfig->_apiKey = config.qianWenAPIKey;
+    qwenTurboConfig->_temperature = config.temperature;
+    qwenTurboConfig->_maxTokens = config.maxTokens;
 
 
     // gemini-2.0-flash
@@ -43,7 +50,7 @@ ChatServer::ChatServer(const ServerConfig& config){
     ollamaConfig->_maxTokens = config.maxTokens;
 
     std::vector<std::shared_ptr<ai_chat_sdk::Config>> modelConfigs = {
-        deepseekConfig, chatGPTConfig, geminiConfig, ollamaConfig
+        deepseekConfig, chatGPTConfig, qwenTurboConfig, geminiConfig, ollamaConfig
     };
 
     INFO("start init ChatSDK models...");
@@ -78,7 +85,7 @@ bool ChatServer::start(){
 
     // 为了不卡服务器云不卡主线程，服务器在单独的线程中运行
     std::thread serverThread([this](){
-        _chatServer->listen(_config.host, _config.port);
+        _chatServer->listen(_config.host.c_str(), _config.port);
         INFO("ChatServer start on {} :{}", _config.host, _config.port);
     });
 
@@ -176,9 +183,9 @@ void ChatServer::handleGetSessionListsRequest(const httplib::Request& request, h
             Json::Value sessionJson;
             sessionJson["id"] = session->_sessionId;
             sessionJson["model"] = session->_modelName;
-            sessionJson["created_at"] = static_cast<int64_t>(session->_createdAt);
-            sessionJson["updated_at"] = static_cast<int64_t>(session->_updatedAt);
-            sessionJson["message_count"] = session->_messages.size();
+            sessionJson["created_at"] = Json::Value(static_cast<Json::Value::Int64>(session->_createdAt));
+            sessionJson["updated_at"] = Json::Value(static_cast<Json::Value::Int64>(session->_updatedAt));
+            sessionJson["message_count"] = Json::Value(static_cast<Json::Value::UInt>(session->_messages.size()));
             if(!session->_messages.empty()){
                 sessionJson["first_user_message"] = session->_messages.front()._content;
             }
@@ -270,7 +277,7 @@ void ChatServer::handleGetHistoryMessagesRequest(const httplib::Request& request
         messageJson["id"] = message._messageId;
         messageJson["role"] = message._role;
         messageJson["content"] = message._content;
-        messageJson["timestamp"] = static_cast<int64_t>(message._timestamp);
+        messageJson["timestamp"] = Json::Value(static_cast<Json::Value::Int64>(message._timestamp));
         dataArray.append(messageJson);
     }
 

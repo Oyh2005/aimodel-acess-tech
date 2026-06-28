@@ -1,6 +1,5 @@
 #include "../include/ChatGPTProvider.h"
 #include "../include/util/myLog.h"
-#include <cstdint>
 #include <jsoncpp/json/json.h>
 #include <httplib.h>
 #include <jsoncpp/json/reader.h>
@@ -24,11 +23,11 @@ bool ChatGPTProvider::initModel(const std::map<std::string, std::string>& modelC
     // 初始化Base URL
     it = modelConfig.find("endpoint");
     if(it == modelConfig.end()){
-        _endpoint = "https://api.openai.com";
+        _endpoint = "https://api.fe8.cn";
     }else{
         _endpoint = it->second;
     }
-        
+    
     _isAvailable = true;
     INFO("ChatGPTProvider initModel success, endpoint: {}", _endpoint);
     return true;
@@ -78,9 +77,9 @@ std::string ChatGPTProvider::sendMessage(const std::vector<Message>& messages, c
 
     Json::Value requestBody;
     requestBody["model"] = getModelName();
-    requestBody["input"] = messagesArray;
+    requestBody["messages"] = messagesArray;
     requestBody["temperature"] =temperature;
-    requestBody["max_output_tokens"] = maxOutputTokens;
+    //requestBody["max_output_tokens"] = maxOutputTokens;
 
     // 3. 序列化
     Json::StreamWriterBuilder writerBuilder;
@@ -91,7 +90,7 @@ std::string ChatGPTProvider::sendMessage(const std::vector<Message>& messages, c
     httplib::Client client(_endpoint.c_str());
     client.set_connection_timeout(30, 0);
     client.set_read_timeout(60, 0);
-    client.set_proxy("127.0.0.1", 7890);
+    //client.set_proxy("127.0.0.1", 7890);
 
     // 设置请求头参数
     httplib::Headers headers = {
@@ -100,9 +99,9 @@ std::string ChatGPTProvider::sendMessage(const std::vector<Message>& messages, c
     };
 
     // 5. 发送POST请求
-    auto response = client.Post("/v1/responses", headers, requestBodyStr, "application/json");
+    auto response = client.Post("/v1/chat/completions", headers, requestBodyStr, "application/json");
     if(!response){
-        ERR("ChatGPTProvider sendMessage POST request failed, error: {}", to_string(response.error()));
+        ERR("ChatGPTProvider sendMessage POST request failed, error: {}", std::to_string(response.error()));
         return "";
     }
 
@@ -172,9 +171,9 @@ std::string ChatGPTProvider::sendMessageStream(const std::vector<Message>& messa
     // 构建请求体
     Json::Value requestBody;
     requestBody["model"] = getModelName();
-    requestBody["input"] = messagesArray;
-    requestBody["temperature"] =temperature;
-    requestBody["max_output_tokens"] = maxOutputTokens;
+    requestBody["messages"] = messagesArray;
+    //requestBody["temperature"] =temperature;
+    //requestBody["max_output_tokens"] = maxOutputTokens;
     requestBody["stream"] = true;
 
     // 3. 序列化
@@ -186,7 +185,7 @@ std::string ChatGPTProvider::sendMessageStream(const std::vector<Message>& messa
     httplib::Client client(_endpoint.c_str());
     client.set_connection_timeout(60, 0);
     client.set_read_timeout(300, 0);
-    client.set_proxy("127.0.0.1", 7890);
+    //client.set_proxy("127.0.0.1", 7890);
 
     // 设置请求头参数
     httplib::Headers headers = {
@@ -206,7 +205,7 @@ std::string ChatGPTProvider::sendMessageStream(const std::vector<Message>& messa
     // 创建请求对象
     httplib::Request request;
     request.method = "POST";
-    request.path = "/v1/responses";
+    request.path = "/v1/chat/completions";
     request.body = requestBodyStr;
     request.headers = headers;
 
@@ -234,27 +233,33 @@ std::string ChatGPTProvider::sendMessageStream(const std::vector<Message>& messa
 
         // 检查是否收到了完整的事件流数据
         size_t pos = 0;
-        while((pos = buffer.find("\n\n", pos)) != std::string::npos){
+        while((pos = buffer.find("\n\n", pos)) != std::string::npos)
+        {
             std::string event = buffer.substr(0, pos);
+            INFO("ChatGPTProvider sendMessageStream event: {}", event);
             buffer.erase(0, pos + 2);   // 移除已处理的数据
 
             // 解析事件类型和具体数据的位置
             std::istringstream eventStram(event);
-            std::string eventType;
             std::string eventData;
             std::string line;
             while(std::getline(eventStram, line)){
                 if(line.empty()){
                     continue;
                 }
-                if(line.compare(0, 6, "event:") == 0){
-                    eventType = line.substr(7);     // 注意：要将event:之后的空格不要截取到事件类型中，否则会影响后续事件的检测
-                }else if(line.compare(0, 5, "data:") == 0){
+                if(line.compare(0, 5, "data:") == 0){
                     eventData = line.substr(6);
                 }
             }
-
-            INFO("ChatGPTProvider sendMessageStream eventType: {}, eventData: {}", eventType, eventData);
+            //INFO("ChatGPTProvider sendMessageStream eventData: {}", eventData);
+            // 检测是否为结束标记
+            if(eventData.find("[DONE]") != std::string::npos)
+            {
+                INFO("ChatGPTProvider sendMessageStream eventData: {}", eventData);
+                callback("", true);
+                streamFinish = true;
+                return true;
+            }
 
             // 对模型返回的结果进行序列化
             Json::Value chunk;
@@ -267,22 +272,34 @@ std::string ChatGPTProvider::sendMessageStream(const std::vector<Message>& messa
             }
 
             // 按照事件类型进行数据分析
-            if(eventType == "response.output_text.delta"){
-                if(chunk.isMember("delta") && chunk["delta"].isString()){
-                    std::string delta = chunk["delta"].asString();
-                    callback(delta, false);
+            if(chunk.isMember("choices") &&
+                chunk["choices"].isArray() &&
+                !chunk["choices"].empty() &&
+                chunk["choices"][0].isMember("delta") &&
+                chunk["choices"][0]["delta"].isObject() &&
+                chunk["choices"][0]["delta"].isMember("content")){
+                std::string delta = chunk["choices"][0]["delta"]["content"].asString(); 
+                callback(delta, false);
+                fullResponse += delta;
+            }
+        }
+        
+        if (!buffer.empty()) {
+            std::string remaining = buffer;
+            std::string eventData;
+            std::istringstream eventStream(remaining);
+            std::string line;
+            while (std::getline(eventStream, line)) {
+                if (line.compare(0, 5, "data:") == 0) {
+                    eventData = line.substr(6);
                 }
-            } else if(eventType == "response.output_item.done"){
-                // 表示一个output_item传输结束，需要将数据拼接到
-                if(chunk.isMember("item") && chunk["item"].isObject()){
-                    Json::Value item = chunk["item"];
-                    if(item.isMember("content") && item["content"].isArray() && !item["content"].empty() && item["content"][0].isMember("text") && item["content"][0]["text"].isString()){
-                        fullResponse += item["content"][0]["text"].asString();
-                    }
-                }
-            }else if(eventType == "response.completed"){
-                streamFinish = true;
+            }
+
+            if (eventData.find("[DONE]") != std::string::npos) {
+                INFO("ChatGPTProvider sendMessageStream [DONE] detected in remaining data!");
                 callback("", true);
+                streamFinish = true;
+                buffer.clear();
                 return true;
             }
         }
@@ -290,9 +307,10 @@ std::string ChatGPTProvider::sendMessageStream(const std::vector<Message>& messa
         return true;   // 继续接收后续数据
     };
 
-    auto result = client.send(request); 
+    httplib::Response response;
+    bool result = client.send(request, response); 
     if(!result){
-        ERR("ChatGPTProvider sendMessageStream POST request failed, error: {}", to_string(result.error()));
+        ERR("ChatGPTProvider sendMessageStream POST request failed, error: request failed");
         return "";
     }
 

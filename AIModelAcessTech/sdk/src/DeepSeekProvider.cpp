@@ -1,6 +1,5 @@
 #include "../include/DeepSeekProvider.h"
 #include "../include/util/myLog.h"
-#include <cstdint>
 #include <jsoncpp/json/json.h>
 #include <httplib.h>
 #include <jsoncpp/json/reader.h>
@@ -276,10 +275,11 @@ namespace ai_chat_sdk{
         };
 
         // 给模型发送请求
-        auto result = client.send(req);
+        httplib::Response response;
+        bool result = client.send(req, response);
         if(!result){
             // 请求发送失败，出现网络问题，比如DNS解析失败、连接超时
-            ERR("Network error {}", to_string(result.error()));
+            ERR("Network error: request failed");
             return "";
         }
 

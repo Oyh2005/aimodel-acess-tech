@@ -97,7 +97,7 @@ namespace ai_chat_sdk{
             std::string requestBodyStr = Json::writeString(writerBuilder, requestBody);
 
             // 创建HTTP客户端
-            httplib::Client client(_endpoint);
+            httplib::Client client(_endpoint.c_str());
             client.set_connection_timeout(30, 0);
             client.set_read_timeout(60, 0);
             client.set_proxy("127.0.0.1", 7890);
@@ -111,7 +111,7 @@ namespace ai_chat_sdk{
             auto response = client.Post("/v1beta/openai/chat/completions", headers, requestBodyStr, "application/json");
             if (!response)
             {
-                ERR("GeminiProvider::sendMessage: failed to send request, error: {}", to_string(response.error()));
+                ERR("GeminiProvider::sendMessage: failed to send request, error: {}", std::to_string(response.error()));
                 return "";
             }
 
@@ -198,7 +198,7 @@ namespace ai_chat_sdk{
             std::string requestBodyStr = Json::writeString(writerBuilder, requestBody);
 
             // 创建HTTP客户端
-            httplib::Client client(_endpoint);
+            httplib::Client client(_endpoint.c_str());
             client.set_connection_timeout(60, 0);
             client.set_read_timeout(300, 0);
             client.set_proxy("127.0.0.1", 7890);
@@ -287,9 +287,10 @@ namespace ai_chat_sdk{
             };
 
             // 给我模型发送请求
-            auto res = client.send(request);
+            httplib::Response response;
+            bool res = client.send(request, response);
             if(!res){
-                ERR("GeminiProvider::sendMessageStream: failed to send request, error: {}", to_string(res.error()));
+                ERR("GeminiProvider::sendMessageStream: failed to send request, error: request failed");
                 return "";
             }
 

@@ -2,6 +2,7 @@
 #include "../include/DeepSeekProvider.h"
 #include "../include/ChatGPTProvider.h"
 #include "../include/GeminiProvider.h"
+#include "../include/QianwenProvider.h"
 #include "../include/OllamaLLMProvider.h"
 #include "../include/util/myLog.h"
 #include <memory>
@@ -53,6 +54,15 @@ void ChatSDK::registerAllProvider(const std::vector<std::shared_ptr<Config>>& co
         INFO("gemini-2.0-flash provider registered successed");
     }
 
+    // qwen-turbo
+    if(!_llmManager.isModelAvailable("qwen-turbo")){
+        auto qianwenProvider = std::make_unique<QianwenProvider>();
+
+        // unuqe_ptr不允许自动类型转换，即使类型之间存在继承关系
+        _llmManager.registerProvider("qwen-turbo", std::move(qianwenProvider));
+        INFO("qwen-turbo provider registered successed");
+    }
+
     // Ollama接入本地模型---模型信息通过用户传递 configs
     std::unordered_set<std::string> modelNames;
     for(const auto& config : configs){
@@ -80,7 +90,8 @@ void ChatSDK::initProviders(const std::vector<std::shared_ptr<Config>>& configs)
         if(auto apiConfig = std::dynamic_pointer_cast<APIConfig>(config)){
             if(apiConfig->_modelName == "deepseek-chat" || 
                apiConfig->_modelName == "gpt-4o-mini" ||
-               apiConfig->_modelName == "gemini-2.0-flash"){
+               apiConfig->_modelName == "gemini-2.0-flash" ||
+               apiConfig->_modelName == "qwen-turbo"){
                  // 支持的云端模型
                  initAPIModelProviders(apiConfig->_modelName, apiConfig);
             }else{

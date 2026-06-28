@@ -121,6 +121,9 @@ int main(int argc, char** argv) {
         config.deepseekAPIKey = getEnvVar("deepseek_apikey");
         config.chatGPTAPIKey = getEnvVar("chatgpt_apikey");
         config.geminiAPIKey = getEnvVar("gemini_apikey_new");
+        config.qianWenAPIKey = getEnvVar("qianwen_apikey");
+        //config.qianWenAPIKey = "sk-SjtUFSzRQ1F2Z44CCfotya1SdYiHz7LdTQqvNyeDi2jh37c8";
+
         // 从命令行参数获取Ollama配置
         config.ollamaModelName = FLAGS_ollama_model_name;
         config.ollamaModelDesc = FLAGS_ollama_model_desc;
